@@ -37,6 +37,7 @@ If you need to fix a bug in this file contact me with the cost of the whisky bot
 
 # Standard lib dependencies
 
+import shlex
 import logging                        # Used to log valueable logging info
 from collections import namedtuple    # Used to setup command schema for feeding autocomplete
 
@@ -235,3 +236,37 @@ def generate_bash_autocomplete(commands:list, root:str = "ahd") -> str:
     logging.debug(f"Autocomplete Text: {autocomplete_text}")
 
     return autocomplete_text
+
+
+def generate_zsh_autocomplete(commands:list, macros:dict) -> str:
+    """Generate a script to source after compinit.
+
+    Parameters
+    ----------
+    commands : list
+        Built-in commands and their supported flags.
+    macros : dict
+        Configured macros. Only their names are used.
+
+    Returns
+    -------
+    str
+        Zsh completion function and registration.
+    """
+    names = [item.name for item in commands] + list(macros)
+    # Macro names are user input, so quote them before sourcing in a shell.
+    choices = " ".join(shlex.quote(str(name)) for name in names)
+    lines = [
+        "_ahd() {",
+        "  if (( CURRENT == 2 )); then",
+        f"    compadd -- {choices} -h --help -v --version",
+        "  else",
+        '    case "$words[2]" in',
+    ]
+    for item in commands:
+        flags = " ".join(shlex.quote(flag) for flag in item.arguments)
+        action = f"compadd -- {flags}" if flags else "return 1"
+        lines.append(f"      {shlex.quote(item.name)}) {action} ;;")
+    lines.extend(["      *) compadd -- -d --details ;;", "    esac",
+                  "  fi", "}", "compdef _ahd ahd"])
+    return "\n".join(lines)

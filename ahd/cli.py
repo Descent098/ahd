@@ -55,7 +55,8 @@ import subprocess                              # Used to run the dispatched comm
 
 
 # Internal dependencies
-from .configuration import configure, register, CONFIG_FILE_PATH
+from .configuration import configure, register, CONFIG_FILE_PATH, command_list
+from .autocomplete import generate_zsh_autocomplete
 from .__init__ import __version__ as version
 
 
@@ -72,6 +73,7 @@ Create ad-hoc commands to be dispatched within their own namespace.
 
 Usage: 
     ahd [-h] [-v]
+    ahd --zsh-completion
     ahd list [-l]
     ahd docs [-a] [-o]
     ahd config [-e] [-i CONFIG_FILE_PATH]
@@ -79,6 +81,7 @@ Usage:
     ahd <name> [<command>] [<paths>] [-d]
 
 Options:
+    --zsh-completion      print a zsh completion script
     -h, --help            show this help message and exit
     -v, --version         show program's version number and exit
     -l, --long            Shows all commands in configuration with paths and commands
@@ -104,6 +107,14 @@ def main() -> None:
     if len(sys.argv) == 1:
         print("\n", usage)
         sys.exit()
+
+    if arguments["--zsh-completion"]:
+        data = {}
+        if os.path.exists(CONFIG_FILE_PATH):
+            with open(CONFIG_FILE_PATH, "r") as config_file:
+                data = yaml.safe_load(config_file) or {}
+        print(generate_zsh_autocomplete(command_list, data.get("macros") or {}))
+        return
 
     if os.path.exists(CONFIG_FILE_PATH): # If the file already exists
         with open(CONFIG_FILE_PATH, "r") as config_file:

@@ -218,6 +218,18 @@ This command is used for configuration management. It is recomended to use [regi
 
 
 
+### Zsh completion
+
+After initializing Zsh completion (`autoload -Uz compinit && compinit`), add
+the following line to `~/.zshrc`:
+
+```zsh
+source <(ahd --zsh-completion)
+```
+
+Run the line again after registering or importing macros to refresh the names.
+The generator prints the script without installing files or requiring sudo.
+
 ## Contact/Contribute
 
 For a full contribution guide, check the [contribution section of the documentation](https://ahd.readthedocs.io/en/latest/contributing/). Also be sure to check the [faq](https://ahd.readthedocs.io/en/latest/faq/) before submitting issues.

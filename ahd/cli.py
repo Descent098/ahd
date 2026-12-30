@@ -108,13 +108,16 @@ def main() -> None:
     if os.path.exists(CONFIG_FILE_PATH): # If the file already exists
         with open(CONFIG_FILE_PATH, "r") as config_file:
             config = yaml.safe_load(config_file)
-            config = dict(config)
+            config = {} if config is None else dict(config)
+            # Older initial configs contain a bare "macros:" key (YAML null).
+            if config.get("macros") is None:
+                config["macros"] = {}
 
     else: # If a file does not exist create one
         print(f"{colored.fg(1)}Could not locate valid config file creating new one at {CONFIG_FILE_PATH} {colored.fg(15)}")
         with open(CONFIG_FILE_PATH, "w") as config_file:
-            config_file.write("macros:")
             config = {"macros": {}}
+            yaml.safe_dump(config, config_file)
 
     # Begin argument parsing
 
